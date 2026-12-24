@@ -1,0 +1,1 @@
+{"error_kind":"configuration","exit_code":2,"message":"inputs/repeated_key.yaml: the key \"a\" is repeated at line 2"}

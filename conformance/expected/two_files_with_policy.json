@@ -1,0 +1,49 @@
+{
+  "schema_version": "1",
+  "tool": "effective_config_auditor",
+  "tool_version": "0.1.0",
+  "verdict": "agree",
+  "sources": {
+    "declared": [
+      "inputs/config.yaml"
+    ],
+    "resolved": "inputs/resolved.json",
+    "log": null
+  },
+  "keys_compared": 6,
+  "keys_checked_in_log": 0,
+  "findings": [],
+  "notes": [
+    {
+      "key": "dropout",
+      "kind": "added_by_resolved",
+      "message": "the resolved dump has a key that no declared file has",
+      "declared": null,
+      "resolved": {
+        "value": "0.0",
+        "value_type": "number",
+        "location": "inputs/resolved.json",
+        "line": 7
+      },
+      "observed": []
+    },
+    {
+      "key": "optimizer.learning_rate",
+      "kind": "allowed_override",
+      "message": "the values differ and the policy expects an override",
+      "declared": {
+        "value": "0.01",
+        "value_type": "number",
+        "location": "inputs/config.yaml",
+        "line": 4
+      },
+      "resolved": {
+        "value": "0.1",
+        "value_type": "number",
+        "location": "inputs/resolved.json",
+        "line": 3
+      },
+      "observed": []
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[package]
+name = "effective_config_auditor"
+version = "0.1.0"
+edition = "2024"
+description = "Compares declared configuration files, the resolved dump, and values seen in the run log, and names every key that disagrees."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/effective-config-auditor"
+
+[lib]
+name = "effective_config_auditor"
+path = "src/lib.rs"
+
+[[bin]]
+name = "effective_config_auditor"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+futures = { version = "0.3.34", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, features = ["aws", "azure", "gcp"], optional = true }
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt"], optional = true }
+toml_edit = "0.25.22"
+yaml-rust2 = "0.13.2"
+
+[dev-dependencies]
+base64 = "0.23.1"
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1.12.0"
+sha2 = "0.11.3"
+
+[profile.release]
+opt-level = 3
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]

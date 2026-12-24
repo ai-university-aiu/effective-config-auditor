@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "policy",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "ignore_keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_overrides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mask_keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mask_secrets": {
+      "type": "boolean"
+    },
+    "unobserved": {
+      "enum": [
+        "finding",
+        "note"
+      ]
+    },
+    "resolved_only": {
+      "enum": [
+        "finding",
+        "note"
+      ]
+    },
+    "log_occurrence": {
+      "enum": [
+        "all",
+        "first",
+        "last"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

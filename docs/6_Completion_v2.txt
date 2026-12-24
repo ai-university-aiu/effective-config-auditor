@@ -1,0 +1,53 @@
+Repository: effective-config-auditor - Version 2 - 2026-12-24
+
+COMPLETION
+
+STATUS
+
+Version 0.1.0 is built: the compare and explain commands, readers for YAML, JSON and TOML, the key map, policy and read keys files, masking, six JSON schemas, eight conformance cases, and the optional cloud adapter.
+
+MEASURED RESULTS
+
+All results come from one Linux computer with an Intel Core i7-12700H processor on 2026-12-24.
+
+• cargo test (default features): 36 tests ran and all 36 passed.
+
+• cargo test --all-features: 42 tests ran and all 42 passed; 3 of them are emulator tests that only print a skip note unless EMULATOR_TESTS=1 is set.
+
+• EMULATOR_TESTS=1 cargo test --all-features: all 42 passed with the emulators running.
+
+• cargo clippy --all-targets --all-features: zero warnings.
+
+• Comment coverage check: 0 uncommented code lines in the source and test files. The check requires a comment with a Purpose clause directly above each line that is not blank, a comment, or closing marks only.
+
+• One timing, not a benchmark: two files of 10000 keys each and a log of 400000 lines (about 11 megabytes) with 19 patterns took about 1.0 to 1.2 seconds over three runs of the release build, with a peak memory near 34 megabytes.
+
+TEST ORDER
+
+The first 30 tests, the 3 cloud tests and the 3 emulator tests were run against empty stand-in code and seen to fail before the code was written.
+
+Six further tests for defects found afterwards were each seen to fail before the repair.
+
+The expected output files of the conformance cases were recorded from the program after it was written and then read by eye; the expected findings of each case were written by hand before.
+
+PLATFORMS
+
+• Local files on Linux: tested.
+
+• Amazon address form: reading and writing tested against the moto emulator only.
+
+• Azure address form: reading and writing tested against the Azurite emulator through its blob service only.
+
+• Google address form: reading tested against fake-gcs-server only. Writing to Google storage is untested, because the available emulators cannot accept it.
+
+• No real cloud was contacted. macOS and Windows are untested.
+
+NOT DONE
+
+• No client libraries for other languages and no REST service.
+
+• No release, tag, or package publication.
+
+• The paper has not been submitted anywhere.
+
+• No user outside the build has tried the tool.

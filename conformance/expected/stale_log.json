@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "tool": "effective_config_auditor",
+  "tool_version": "0.1.0",
+  "verdict": "disagree",
+  "sources": {
+    "declared": [
+      "inputs/config.yaml"
+    ],
+    "resolved": null,
+    "log": "inputs/run_stale.log"
+  },
+  "keys_compared": 2,
+  "keys_checked_in_log": 2,
+  "findings": [
+    {
+      "key": "run_name",
+      "kind": "stale_log",
+      "message": "the log names a different run identifier",
+      "declared": {
+        "value": "run_42",
+        "value_type": "text",
+        "location": "inputs/config.yaml",
+        "line": 1
+      },
+      "resolved": null,
+      "observed": [
+        {
+          "value": "run_41",
+          "value_type": "log_text",
+          "location": "inputs/run_stale.log",
+          "line": 1
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

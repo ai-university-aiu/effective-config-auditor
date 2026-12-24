@@ -1,0 +1,8 @@
+{
+  "schema_version": "1",
+  "keys": {
+    "optimizer.learning_rate": "learning_rate=([0-9.eE+-]+)",
+    "batch_size": "batch_size=([0-9]+)"
+  },
+  "run_identifier": {"key": "run_name", "pattern": "run=(\\S+)"}
+}

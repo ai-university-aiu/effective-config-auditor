@@ -1,0 +1,10 @@
+[
+  {"name": "headline_three_way", "arguments": ["compare", "--declared", "inputs/config.yaml", "--resolved", "inputs/resolved.json", "--log", "inputs/run.log", "--key_map", "inputs/key_map.json"], "exit_code": 1, "findings": ["api_token:declared_differs_from_resolved", "optimizer.learning_rate:declared_differs_from_resolved", "optimizer.learning_rate:observed_differs"]},
+  {"name": "all_agree", "arguments": ["compare", "--declared", "inputs/config.yaml", "--resolved", "inputs/resolved_same.json", "--log", "inputs/run_good.log", "--key_map", "inputs/key_map.json"], "exit_code": 0, "findings": []},
+  {"name": "two_files_with_policy", "arguments": ["compare", "--declared", "inputs/config.yaml", "--resolved", "inputs/resolved.json", "--policy", "inputs/policy.json"], "exit_code": 0, "findings": []},
+  {"name": "never_read", "arguments": ["compare", "--declared", "inputs/config.yaml", "--resolved", "inputs/resolved_same.json", "--read_keys", "inputs/read_keys.json"], "exit_code": 1, "findings": ["warmup_steps:declared_never_read"]},
+  {"name": "stale_log", "arguments": ["compare", "--declared", "inputs/config.yaml", "--log", "inputs/run_stale.log", "--key_map", "inputs/key_map.json"], "exit_code": 1, "findings": ["run_name:stale_log"]},
+  {"name": "explain_without_pattern", "arguments": ["explain", "--key", "optimizer.learning_rate", "--declared", "inputs/config.yaml", "--log", "inputs/run.log"], "exit_code": 1, "findings": ["optimizer.learning_rate:unobserved"]},
+  {"name": "repeated_key", "arguments": ["compare", "--declared", "inputs/repeated_key.yaml", "--resolved", "inputs/resolved.json"], "exit_code": 2, "findings": []},
+  {"name": "missing_file", "arguments": ["compare", "--declared", "inputs/absent.yaml", "--resolved", "inputs/resolved.json"], "exit_code": 3, "findings": []}
+]

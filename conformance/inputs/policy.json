@@ -1,0 +1,5 @@
+{
+  "schema_version": "1",
+  "allowed_overrides": ["optimizer.learning_rate"],
+  "ignore_keys": ["api_token"]
+}
