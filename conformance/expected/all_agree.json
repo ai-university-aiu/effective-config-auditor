@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "tool": "effective_config_auditor",
+  "tool_version": "0.1.0",
+  "verdict": "agree",
+  "sources": {
+    "declared": [
+      "inputs/config.yaml"
+    ],
+    "resolved": "inputs/resolved_same.json",
+    "log": "inputs/run_good.log"
+  },
+  "keys_compared": 6,
+  "keys_checked_in_log": 2,
+  "findings": [],
+  "notes": []
+}

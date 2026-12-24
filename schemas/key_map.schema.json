@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "key_map",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "keys": {
+      "type": "object",
+      "maxProperties": 200,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "run_identifier": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "pattern"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

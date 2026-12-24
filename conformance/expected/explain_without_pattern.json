@@ -1,0 +1,43 @@
+{
+  "schema_version": "1",
+  "tool": "effective_config_auditor",
+  "tool_version": "0.1.0",
+  "verdict": "disagree",
+  "key": "optimizer.learning_rate",
+  "sources": {
+    "declared": [
+      "inputs/config.yaml"
+    ],
+    "resolved": null,
+    "log": "inputs/run.log"
+  },
+  "declared_occurrences": [
+    {
+      "value": "0.01",
+      "value_type": "number",
+      "location": "inputs/config.yaml",
+      "line": 4
+    }
+  ],
+  "resolved": null,
+  "observed": [],
+  "log_mentions": [
+    2
+  ],
+  "findings": [
+    {
+      "key": "optimizer.learning_rate",
+      "kind": "unobserved",
+      "message": "no pattern was given for this key, so the log value was not checked",
+      "declared": {
+        "value": "0.01",
+        "value_type": "number",
+        "location": "inputs/config.yaml",
+        "line": 4
+      },
+      "resolved": null,
+      "observed": []
+    }
+  ],
+  "notes": []
+}

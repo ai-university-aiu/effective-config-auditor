@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "error_response",
+  "type": "object",
+  "properties": {
+    "error_kind": {
+      "enum": [
+        "configuration",
+        "unreadable_input",
+        "internal"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        2,
+        3,
+        4
+      ]
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "error_kind",
+    "exit_code",
+    "message"
+  ],
+  "additionalProperties": false
+}

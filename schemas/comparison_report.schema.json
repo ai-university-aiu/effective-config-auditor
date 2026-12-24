@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "comparison_report",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "tool": {
+      "const": "effective_config_auditor"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "agree",
+        "disagree"
+      ]
+    },
+    "sources": {
+      "$ref": "#/$defs/sources"
+    },
+    "keys_compared": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "keys_checked_in_log": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "tool_version",
+    "verdict",
+    "sources",
+    "keys_compared",
+    "keys_checked_in_log",
+    "findings",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "shown": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "value_type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "null",
+            "empty_list",
+            "empty_map",
+            "log_text"
+          ]
+        },
+        "location": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "value",
+        "value_type",
+        "location",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "declared_differs_from_resolved",
+            "missing_from_resolved",
+            "added_list_item",
+            "added_by_resolved",
+            "allowed_override",
+            "unobserved",
+            "conflicting_observations",
+            "observed_without_record",
+            "observed_differs",
+            "declared_never_read",
+            "stale_log",
+            "run_identifier_unverified",
+            "ignored_by_policy"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "declared": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/shown"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolved": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/shown"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shown"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "message",
+        "declared",
+        "resolved",
+        "observed"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "declared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolved": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "log": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "declared",
+        "resolved",
+        "log"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

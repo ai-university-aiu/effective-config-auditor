@@ -1,0 +1,95 @@
+effective_config_auditor: Checking the Recorded Settings of a Training Job Against the Settings It Used
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+A machine learning training job is told its settings by files, command-line values, environment variables, and defaults in code, and the record it leaves may not show the values that applied.
+
+We describe effective_config_auditor, a small open source command-line program that compares declared configuration files, the resolved dump of a job, and values pulled from its run log, key by key, and names each disagreement with its file and line.
+
+It is deterministic, uses no machine learning, and never reports a value it did not see as agreeing.
+
+The evidence offered here is its test suite and one timing on one computer, not a study of real projects.
+
+THE PROBLEM
+
+A configuration is the list of settings a program is told to use.
+
+The learning rate, for example, is how big a step a learning program takes.
+
+Suppose a file says the learning rate is 0.01, a person passes 0.1 on the command line, and the log records 0.01.
+
+A reader of the log cannot tell which value produced the model.
+
+RELATED TOOLS
+
+We searched before building and opened the pages of the tools we found.
+
+Hydra, a configuration framework, can print the composed and resolved configuration, and the page we read shows no comparison with a run log.
+
+configdiff and configsync compare configuration files and, on the pages we read, do not read logs.
+
+The Config class of the TeNPy library tracks unread options, gin-config records the parameters that affect a run, and Sacred refuses unused new entries; each works inside programs built on it.
+
+In what we found, no free framework-neutral tool compared all three sources.
+
+The gap is small, and a careful team could write a script for its own case.
+
+HOW IT WORKS
+
+Each configuration file, written in YAML, JavaScript Object Notation (JSON), or Tom's Obvious Minimal Language (TOML), is flattened into dotted keys such as optimizer.learning_rate, and each value keeps its line number.
+
+Numbers are compared by exact decimal value, so 0.10 and 1e-1 are equal and no rounding happens.
+
+Declared files are layered in the order given.
+
+A declared value that differs from the resolved value, or is missing there, is a finding, and an override the user expects can be allowed by a policy.
+
+The user supplies, for each key to be checked, a regular expression (a text pattern) with one group that captures the value in the log.
+
+The captured value is compared with the resolved value, or with the declared value when there is no resolved dump.
+
+A key whose pattern matches no line is reported as unobserved, which fails unless the policy says otherwise.
+
+An optional run identifier catches a log left over from another run.
+
+An optional list of keys that the job says it read exposes declared settings that did nothing.
+
+Values under keys that look like secrets are compared and then hidden in the report.
+
+The program ends with code 0 for agreement, 1 for disagreement, 2 for a configuration error, 3 for unreadable input, and 4 for an internal fault.
+
+WHAT WAS BUILT AND MEASURED
+
+Version 0.1.0 is written in Rust under the Apache-2.0 license.
+
+The default build passed all 36 of its tests, and the build with all features passed all 42, including three runs against storage emulators (local programs that imitate cloud storage).
+
+The tests include tests of parts against stand-ins, tests of real parts together, tests over generated inputs, and eight fixed example cases.
+
+Writing further tests after the first build exposed defects, among them two ways a small input could use very large memory, merging rules that grew with the square of the input size, and one case that gave the verdict agree although nothing had been checked; all were repaired.
+
+In one timing on an Intel Core i7-12700H computer running Linux, two files of 10000 keys each and a log of 400000 lines with 19 patterns took about 1.0 to 1.2 seconds over three runs, with a peak memory near 34 megabytes.
+
+That is a single small measurement and not a benchmark.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not run training, change any configuration, or judge whether a value is good.
+
+It cannot see a value the log does not print, and it cannot know which settings were read unless the job says so.
+
+A loose pattern can capture the wrong text, which is why every observed value is shown with its line.
+
+Secret masking goes by key names and can miss a secret stored under an ordinary name.
+
+Cloud storage was tried only against emulators, writing to Google storage is untested, and only Linux was used.
+
+It has not been tried on the projects of other people.
+
+AVAILABILITY
+
+The code is at https://github.com/ai-university-aiu/effective-config-auditor under the Apache-2.0 license.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).
