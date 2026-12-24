@@ -1,0 +1,131 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of effective_config_auditor, and every requirement traces to a principle in the Definition document.
+
+Priorities use the MoSCoW scale: Must have, Should have, Could have, and Won't have this time.
+
+THE DATA MODEL
+
+• A source is one of declared, resolved, or observed.
+
+• An entry holds a key, a value, the value type, the location (the file as it was named), and the line number.
+
+• A value type is one of text, number, boolean, null, empty_list, or empty_map.
+
+• Log values are untyped text, and they are read according to the type of the value they are compared with.
+
+THE COMMAND LINE CONTRACT
+
+• effective_config_auditor compare --declared config.yaml --resolved resolved.json --log run.log --key_map key_map.json
+
+• effective_config_auditor compare --declared config.yaml --resolved resolved.json --policy policy.json
+
+• effective_config_auditor explain --key optimizer.learning_rate --declared config.yaml --log run.log
+
+The option --declared may be repeated, and a later file overrides an earlier one.
+
+The other options are --read_keys (a JSON list of the keys the job says it read) and --output (where to write the report; the default is standard output).
+
+The command compare needs at least two of declared, resolved, and log.
+
+The command explain needs at least one of them.
+
+The option --log used with compare requires --key_map, and --key_map requires --log.
+
+REQUIREMENTS
+
+• requirement_flatten (Must have): YAML, JSON, and TOML files are flattened to dotted keys, list items are written as name[0], and each value keeps its line number.
+
+• requirement_refuse_ambiguity (Must have): a repeated key, a key that collides with a nested path, a YAML merge key, a YAML tag, or a second YAML document is refused with exit code 2.
+
+• requirement_number_normalization (Must have): numbers are compared by exact decimal value, so 0.10, 0.1, and 1e-1 are equal, and no rounding is applied.
+
+• requirement_type_difference (Must have): between two configuration files, the text "0.1" and the number 0.1 differ.
+
+• requirement_compare_declared_resolved (Must have): a declared value that differs from the resolved value is a finding, and a declared key that is absent from the resolved dump is a finding.
+
+• requirement_resolved_only (Should have): a key that only the resolved dump has is a note by default, because defaults are normal, and the policy may make it a finding.
+
+• requirement_observed (Must have): each pattern in the key map has exactly one capture group (the part of the pattern inside round brackets that holds the value), and the captured text is compared with the resolved value, or with the declared value when there is no resolved dump.
+
+• requirement_unobserved (Must have): a mapped key that no log line matches is reported as unobserved, and by default it is a finding.
+
+• requirement_conflicting_observations (Must have): when log lines show different values for one key, this is a finding by default, and the policy may choose only the first or only the last match.
+
+• requirement_observed_without_record (Must have): a value seen in the log for a key that no file holds is a finding.
+
+• requirement_never_read (Should have): with --read_keys, a declared key that is not listed, and has no listed parent, is a finding.
+
+• requirement_run_identifier (Should have): the key map may name a run identifier with a key and a pattern, and a log that shows another identifier is a stale log finding.
+
+• requirement_policy (Must have): a policy file may ignore keys, allow expected overrides, mask values, and set the unobserved, resolved only, and log occurrence behaviour.
+
+• requirement_mask (Must have): keys that look like passwords, secrets, tokens, credentials, or private keys are masked by default, and the policy may mask more keys.
+
+• requirement_explain (Must have): explain reports every declared occurrence of one key, the resolved value, the observed values, and the findings, and when no pattern is given it lists the log line numbers that mention the key without treating them as values.
+
+• requirement_report (Must have): the output is JSON with a published JSON schema (a machine-checkable description of a document), sorted by key, with no time stamp.
+
+• requirement_limits (Must have): each input has a size limit, and nesting depth and key count are limited.
+
+• requirement_cloud_locations (Should have): with the optional cargo feature cloud_storage, inputs and the output may be gs://, s3://, or abfss:// locations; the default build is local only.
+
+• requirement_client_libraries (Won't have this time): official libraries for other languages.
+
+• requirement_rest_service (Won't have this time): the tool does not run as a service.
+
+THE GATE
+
+The verdict is agree when there are no findings, and disagree otherwise.
+
+EXIT CODES
+
+• 0 means all compared keys agree.
+
+• 1 means at least one finding.
+
+• 2 means a configuration or schema error, including wrong command-line options.
+
+• 3 means an input could not be read, including an input over its size limit.
+
+• 4 means an internal error.
+
+An error is written to standard error as a JSON object with the fields error_kind, exit_code, and message.
+
+LIMITS
+
+• Configuration files: 4 mebibytes (a mebibyte is 1048576 bytes) each.
+
+• Log files: 64 mebibytes.
+
+• Key map, policy, and read keys files: 1 mebibyte each.
+
+• Flattened keys per file: 50000, and nesting depth: 64.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• The report is byte-identical for identical inputs.
+
+• Patterns are run by an engine whose running time grows in a straight line with the input, so a pattern cannot freeze the tool.
+
+• The tool makes no network call in the default build.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• The user can obtain a resolved dump or a run log that prints the settings.
+
+• The user can write a pattern for each key they want checked.
+
+• The list of read keys, when used, comes from the user's own job.
+
+OPEN QUESTIONS FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Should an unobserved mapped key fail? Default taken: yes, it fails closed, and the policy can turn it into a note.
+
+• Should differing values for one key in a log fail? Default taken: yes, and the policy can choose the first or last match.
+
+• Should secret-looking keys be masked without being asked? Default taken: yes.
+
+• Should the tool be offered to an existing comparison project instead? Default taken: build the small thin tool, as the Owner approved.

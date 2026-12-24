@@ -1,0 +1,145 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm in English Readable Code (ERC), a formal notation of structured English sentences that can be mechanically translated into code.
+
+It is a stand-alone ERC specification, so it carries no Purpose clauses and no programming-language code.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+If arguments cannot be understood, then return a configuration error with exit code two to the calling function.
+
+Call the function command_line_load_inputs with parameter arguments and store the result in inputs.
+
+Call the function comparison_compare with parameter inputs and store the result in report.
+
+If the command name is equal to explain, then call the function explanation_explain with parameters inputs and report and store the result in report.
+
+Call the function report_writer_write with parameters report and the output location.
+
+If the verdict of report is equal to agree, then return exit code zero to the calling function.
+
+Otherwise, return exit code one to the calling function.
+
+End the function definition.
+
+FLATTENING
+
+Define a function called flattening_add with parameters document, path, and node that performs the following operations:
+
+If the depth of path is greater than sixty four, then return a configuration error to the calling function.
+
+If node is a map with at least one member, then perform the following operations:
+
+For each member in node, perform the following operations:
+
+If the member name was already seen in node, then return a repeated key error to the calling function.
+
+Call the function flattening_add with parameters document, path joined to the member name by a dot, and the member value.
+
+End the loop.
+
+End the conditional block.
+
+Else if node is a list with at least one item, then call the function flattening_add once for each item with the path followed by the item position in square brackets.
+
+Otherwise, if path is already a key of document, then return an ambiguous key error to the calling function, and else store the value, type, and line of node under path.
+
+End the function definition.
+
+NUMBERS
+
+Define a function called number_normalize with parameter text that performs the following operations:
+
+Split text into a sign, the digits, and a power of ten.
+
+Remove leading and trailing zeros from the digits and adjust the power of ten to match.
+
+If no digits remain, then return zero to the calling function.
+
+Return the sign, digits, and power of ten joined as one canonical text to the calling function.
+
+End the function definition.
+
+MERGING DECLARED FILES
+
+For each declared file in the order given, for each key of that file, remove from the merged result every earlier key that equals the new key, lies beneath it, or is a parent of it, and then store the new entry.
+
+READING THE LOG
+
+Define a function called log_reader_observe with parameters log_text and patterns that performs the following operations:
+
+For each line of log_text with its line number, for each key and pattern in patterns, add every captured value on the line to the list of observations of that key.
+
+Return the observations to the calling function.
+
+End the function definition.
+
+COMPARING
+
+Define a function called comparison_compare with parameter inputs that performs the following operations:
+
+Create a list variable called findings with initial value empty list.
+
+Create a list variable called notes with initial value empty list.
+
+Set all_keys to the union of the keys of declared, resolved, and the key map.
+
+For each key in all_keys, perform the following operations:
+
+If the policy ignores key, then skip to the next iteration of the loop.
+
+If declared and resolved files were both given and declared holds key and resolved does not, then add a missing_from_resolved finding.
+
+If declared and resolved both hold key and their values differ, then add a declared_differs_from_resolved finding, or an allowed_override note when the policy allows the key.
+
+If only resolved holds key and declared files were given, then add an added_by_resolved note, or a finding when the policy asks for one.
+
+If a log was given and the key map holds key, then perform the following operations:
+
+Set reference to the resolved entry of key, or to the declared entry when there is no resolved entry.
+
+Set observations to the observations of key narrowed by the log occurrence rule of the policy.
+
+If observations is empty, then add an unobserved finding or note as the policy says.
+
+Else if observations hold more than one different value, then add a conflicting_observations finding.
+
+If observations is not empty and reference is missing, then add an observed_without_record finding.
+
+If any observation differs from reference, then add an observed_differs finding.
+
+End the conditional block.
+
+If a read keys list was given and declared holds key and no listed name equals key or is a parent of key, then add a declared_never_read finding.
+
+End the loop.
+
+If the key map names a run identifier, then call the function comparison_check_run_identifier with parameters inputs, findings, and notes.
+
+Mask every value of every secret-looking key.
+
+Sort findings and notes by key and then by kind.
+
+If findings is empty, then set verdict to agree, and otherwise set verdict to disagree.
+
+Return the report to the calling function.
+
+End the function definition.
+
+EXPLAINING
+
+Define a function called explanation_explain with parameters inputs and report that performs the following operations:
+
+If no source holds the key and the key map does not hold it, then return a configuration error to the calling function.
+
+Keep only the findings and notes of the key, and add every declared occurrence, the resolved entry, and the observations.
+
+If no pattern was given for the key and a log was given, then list the numbers of the log lines that mention the key.
+
+Set verdict from the kept findings and return the explanation to the calling function.
+
+End the function definition.

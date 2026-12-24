@@ -1,0 +1,23 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+THE STORY TO SHOW
+
+A file says the learning rate is 0.01, a person passes 0.1 on the command line, and the log records 0.01.
+
+THE STEPS
+
+• Run compare with the file, the resolved dump, the log, and the key map, and show that the tool names the key, both values, and both lines, and returns exit code 1.
+
+• Add an allowed override to the policy, run again, and show that the log mismatch is still reported.
+
+• Correct the log, run again, and show the verdict agree with exit code 0.
+
+• Run explain for the learning rate and show every place the value appears.
+
+• Change a pattern so that it matches nothing, and show that the key is reported as unobserved and not as agreement.
+
+WHAT A VIEWER SHOULD TAKE AWAY
+
+The recorded settings can be checked against what ran, and what cannot be checked is said openly.

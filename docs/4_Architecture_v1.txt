@@ -1,0 +1,67 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+THE SHAPE
+
+One Rust library holds all decisions, and one command-line program calls it.
+
+THE MODULES
+
+• error_model - the error kinds and their exit codes.
+
+• number - exact decimal normalization.
+
+• value - the value types and the equality rules.
+
+• flattening - the flat document and the ambiguity checks.
+
+• json_reader, yaml_reader, and toml_reader - one strict reader per format, each keeping line numbers.
+
+• settings - the key map, the policy, and the read keys files.
+
+• log_reader - applies the patterns to the log lines.
+
+• comparison - the rules that produce findings and notes.
+
+• explanation - the view of one key.
+
+• report - the output shapes.
+
+• location and storage - local files, and the optional cloud adapter.
+
+• command_line - options, exit codes, and messages.
+
+THE FLOW
+
+Files are read through storage, turned into flat documents, combined by comparison, and written as one JSON report.
+
+THE DEPENDENCIES
+
+• clap for command-line options, serde and serde_json for JSON output and settings files, yaml-rust2 for YAML events with line numbers, toml_edit for TOML with positions, and regex for the patterns.
+
+• With the feature cloud_storage only: object_store, tokio, and futures.
+
+THE PLATFORM ADAPTERS
+
+The core knows only two operations, read bytes with a size limit and write bytes.
+
+Local files implement them in the default build.
+
+The cloud adapter implements them for gs://, s3://, and abfss:// locations through the open source object_store crate, and each platform uses its own standard credential search, so the tool never stores or prints a secret.
+
+FORMATS
+
+The format of a configuration file is chosen by its name ending: .yaml or .yml, .json, or .toml.
+
+The JSON schemas in the schemas folder describe the key map, the policy, the read keys file, the comparison report, the explanation report, and the error object.
+
+DECISIONS AND THEIR REASONS
+
+• An own JSON reader is used because line numbers and refusal of repeated keys are both required.
+
+• Numbers are kept as text and normalized exactly, because binary fractions would hide or invent differences.
+
+• YAML anchors and aliases are expanded within a node limit, so that a small file cannot grow without bound.
+
+• Masking happens when the report is built, after comparing, so that masked keys are still checked.

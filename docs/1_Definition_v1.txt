@@ -1,0 +1,115 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of effective_config_auditor, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+effective_config_auditor compares the settings a training job was told to use, the settings its framework says it resolved, and the settings its run log shows it used, and names every key where they disagree, with the file and line of each value.
+
+A configuration is the list of settings a program is told to use, such as the learning rate (how big a step a learning program takes) and the batch size (how many examples it looks at together).
+
+The effective configuration is the set of final values that really apply after files, command-line values, environment variables, and defaults have been combined.
+
+A key is the name of one setting, written with dots between the levels, for example optimizer.learning_rate.
+
+WHAT IT IS
+
+• A small, deterministic command-line program and library written in the Rust programming language.
+
+• A reader of YAML, JavaScript Object Notation (JSON), and Tom's Obvious Minimal Language (TOML), which are three common plain-text formats for settings, and of plain log text.
+
+• A three-way comparer of declared files, the resolved dump (the file in which the job or its framework writes out its final settings), and observed values pulled from the run log.
+
+• A finder of settings that were declared and then lost, or that the job reports it never read.
+
+WHAT IT IS NOT
+
+• It does not run, start, or watch a training job.
+
+• It does not change any configuration file.
+
+• It does not judge whether a value is a good choice.
+
+• It does not guess the format of a log, because the user supplies the patterns.
+
+• It is not a configuration framework, and it does not replace one.
+
+• It is not tied to any cloud and needs no account with any vendor.
+
+• It uses no machine learning, so every verdict follows from visible rules.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same input files produce byte-for-byte the same report on every machine.
+
+• principle_never_claim_unseen_agreement - a value that was not found is reported as unobserved and never counted as agreement.
+
+• principle_explain_every_verdict - every finding names the key, the values, the files, and the lines.
+
+• principle_keep_secrets - values of keys that look like secrets are masked.
+
+• principle_every_platform_equal - open source software on the user's machines, Google Cloud, Amazon Web Services, and Microsoft Azure are treated equally.
+
+• principle_stand_alone - the tool shares no code with any other tool.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+Machine learning engineers who debug results, and reviewers and auditors who need the real settings, cannot always trust the recorded ones.
+
+A file may say learning rate 0.01, a person may pass 0.1 on the command line, and the run log may still record the file value.
+
+Later nobody can tell which value produced the model.
+
+SUCCESS MEASURES
+
+• The example above is reported as a finding that names both values and both lines.
+
+• Writing 0.10 in one place and 0.1 in another is not reported as a difference.
+
+• A log line that matches no pattern never produces the verdict agree for that key.
+
+PRIOR-ART RECORD
+
+The No-Reinvention Commandment requires a real search before building, and this record holds it.
+
+Two earlier rounds of searching, recorded in the proposal, found nothing direct after five searches and three pages.
+
+The recheck on 2026-12-24 ran these searches.
+
+• tool to detect training config drift: declared YAML vs resolved config vs values actually logged in training run
+
+• open source "effective configuration" audit hyperparameter override mismatch CLI ML experiment
+
+• detect unused or unread config keys in training config, warn when setting silently ignored library python
+
+• verify logged hyperparameters match what the training job actually used; config reconciliation tool three-way diff YAML JSON TOML log
+
+• "resolved config" vs "logged params" mismatch MLflow autolog check tool github pypi config audit ML training
+
+• Sacred experiment framework unused config updates error; gin operative_config_str parameters actually used
+
+The recheck opened and read these pages.
+
+• Hydra debugging page, https://hydra.cc/docs/tutorials/basic/running_your_app/debugging/ - prints the composed and resolved configuration, and the page shows no comparison with a run log and no tracking of unread keys.
+
+• configdiff, https://github.com/pfrederiksen/configdiff - a semantic comparison of two configuration files under the MIT licence, with no log reading; no release is listed.
+
+• configsync, https://github.com/hellpuffyt/configsync - a key-by-key comparison of configuration files across environments under the MIT licence, with no log reading; no tagged release.
+
+• TeNPy Config class, https://tenpy.readthedocs.io/en/stable/reference/tenpy.tools.params.Config.html - tracks unread options, but only inside that library.
+
+• gin-config guide, https://github.com/google/gin-config/blob/master/docs/index.md - records the parameters that actually affect a run, but only for programs built on gin, and the page describes no comparison with a log.
+
+• Sacred configuration page, https://sacred.readthedocs.io/en/stable/configuration.html - refuses a new unused entry, but only inside programs built on Sacred.
+
+• A thesis repository issue, https://github.com/kwojdalski/masters_thesis/issues/816 - a real report of the problem, where command-line overrides never reached the exported settings; it was repaired inside that one project.
+
+The licences and last release dates of Hydra, TeNPy, gin-config, and Sacred were not read on these pages and are UNVERIFIED.
+
+VERDICT: PARTIAL.
+
+The gap in one sentence: no free, framework-neutral tool that was found compares declared configuration files, the resolved dump, and values pulled from the run log key by key, with the file and line of each value.
+
+The gap is small, and a careful team could write a script for its own case, so the value of this tool is modest and this is stated openly.

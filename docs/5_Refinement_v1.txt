@@ -1,0 +1,43 @@
+Repository: effective-config-auditor - Version 1 - 2026-12-24
+
+REFINEMENT
+
+THE TEST PLAN
+
+Both schools of Test-Driven Development (TDD), the practice of writing a failing test before the code, are used.
+
+The London School tests a part against stand-ins for its neighbours, and here it covers the storage boundary: what the command line reads and writes, and how failures become exit codes.
+
+The Chicago School tests real parts together and checks results, and here it covers numbers, flattening, readers, log reading, and comparison.
+
+Property tests (tests that try many generated inputs) cover number equality across spellings, agreement of a file with itself, the same answer from the JSON and YAML forms of one document, and the absence of crashes on arbitrary bytes.
+
+Conformance tests run fixed example inputs through the built program and compare the exit code and the output byte for byte.
+
+Schema tests check real output against the published JSON schemas.
+
+Emulator tests run the cloud adapter against local storage look-alikes, and are skipped unless EMULATOR_TESTS is set to 1.
+
+RISKS
+
+• Log parsing is the weak point: a loose pattern can capture the wrong text, and the report therefore always names the line.
+
+• A team may find that a plain comparison script is enough.
+
+• A resolved dump may itself be wrong, and only the log check can expose that.
+
+• The read keys list is only as honest as the job that produces it.
+
+• Color codes written into a log by a terminal can spoil a match.
+
+GATE CHECKLIST
+
+• All tests pass in the default build and with all features.
+
+• The Rust style checker clippy reports no warnings.
+
+• Every line of code carries its English Readable Code comment with a Purpose clause.
+
+• No secret and no email address is in the repository.
+
+• The Completion document states only measured results.
